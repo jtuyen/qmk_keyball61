@@ -40,7 +40,6 @@ enum tapdances {
     TD_MEDIA_PREV,
     TD_MEDIA_MUTE,
     TD_MEDIA_PLAY,
-    TD_KASM_GUAC,
 };
 
 tap_dance_action_t tap_dance_actions[] = {
@@ -48,7 +47,6 @@ tap_dance_action_t tap_dance_actions[] = {
     [TD_MEDIA_PREV] = ACTION_TAP_DANCE_DOUBLE(KC_AUDIO_VOL_DOWN, KC_MRWD),
     [TD_MEDIA_MUTE] = ACTION_TAP_DANCE_DOUBLE(KC_NO, KC_AUDIO_MUTE),
     [TD_MEDIA_PLAY] = ACTION_TAP_DANCE_DOUBLE(KC_NO, KC_MPLY),
-    [TD_KASM_GUAC] = ACTION_TAP_DANCE_DOUBLE(MOD_MEH, RCS(KC_1)),
 };
 
 const uint16_t PROGMEM mac_az_combo[] = {KC_A, KC_Z, COMBO_END};
@@ -96,23 +94,23 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     KC_TAB,KC_Q,KC_W,KC_E,KC_R,KC_T,KC_Y,KC_U,KC_I,KC_O,KC_P,KC_DEL,
     ALL_T(KC_ESC),KC_A,KC_S,KC_D,KC_F,KC_G,KC_H,KC_J,KC_K,KC_L,KC_SCLN,KC_QUOT,
     KC_LSFT,KC_Z,KC_X,KC_C,KC_V,KC_B,LCTL_T(KC_SPC),LALT_T(KC_MINS),KC_N,KC_M,KC_COMM,KC_DOT,KC_SLSH,KC_BSLS,
-    TD(TD_MEDIA_MUTE),TD(TD_MEDIA_PLAY),TD(TD_KASM_GUAC),KC_LGUI,QK_LEAD,KC_ENT,TT(2),MO(1),KC_SPC,KC_NO,KC_NO,KC_NO,KC_BTN2,KC_BTN1
+    TD(TD_MEDIA_MUTE),TD(TD_MEDIA_PLAY),MEH_T(KC_F13),KC_LGUI,QK_LEAD,KC_ENT,TT(2),MO(1),KC_SPC,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO
   ),
 
   [MAC_SYMBOL] = LAYOUT_universal(
     KC_F1,KC_F2,KC_F3,KC_F4,KC_F5,KC_F6,KC_F7,KC_F8,KC_F9,KC_F10,KC_F11,KC_TRNS,
-    KC_GRV,KC_1,KC_2,KC_3,KC_4,KC_5,KC_6,KC_7,KC_8,KC_9,KC_0,KC_TRNS,
+    KC_TILDE,KC_1,KC_2,KC_3,KC_4,KC_5,KC_6,KC_7,KC_8,KC_9,KC_0,KC_TRNS,
     KC_GRV,KC_EXLM,KC_AT,KC_HASH,KC_DLR,KC_PERC,KC_CIRC,KC_AMPR,KC_ASTR,KC_LPRN,KC_RPRN,KC_MINS,
     KC_LSFT,KC_LPRN,KC_RPRN,KC_LBRC,KC_RBRC,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_COMM,KC_DOT,KC_SLSH,KC_EQL,
     KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,TO(0),KC_TRNS,KC_NO,KC_NO,KC_NO,KC_NO,KC_TRNS,KC_TRNS
   ),
 
   [MAC_NAVIGATION] = LAYOUT_universal(
-    KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_TRNS,
-    KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, LGUI(KC_LEFT), LCTL(KC_TAB), KC_PGUP, LGUI(KC_RIGHT), KC_NO, KC_BSPC,
-    KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_LEFT, KC_DOWN, KC_UP, KC_RGHT, LCTL(KC_B), LSG(KC_4),
-    KC_LSFT, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, LSA(KC_LEFT), RCS(KC_TAB), KC_PGDN, LSA(KC_RIGHT), TD(TD_MEDIA_PREV), TD(TD_MEDIA_NEXT),
-    SCRL_MO,SCRL_MO_HOR,KC_NO,KC_NO,KC_NO,KC_NO,TO(0), TO(6),KC_NO,KC_NO,KC_NO,KC_NO,KC_TRNS,KC_TRNS
+    KC_NO, MEH(KC_1),MEH(KC_2),KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_TRNS,
+    KC_NO, MEH(KC_Q), MEH(KC_W), KC_NO, KC_NO, KC_NO, LGUI(KC_LEFT), LCTL(KC_TAB), KC_PGUP, LGUI(KC_RIGHT), KC_NO, KC_BSPC,
+    KC_NO, MEH(KC_A), MEH(KC_S), SCRL_MO, KC_BTN1, KC_NO, KC_LEFT, KC_DOWN, KC_UP, KC_RGHT, LCTL(KC_B), LSG(KC_4),
+    KC_F14, MEH(KC_Z), MEH(KC_X), SCRL_MO_HOR, KC_BTN2, KC_NO, KC_NO, KC_NO, LSA(KC_LEFT), RCS(KC_TAB), KC_PGDN, LSA(KC_RIGHT), TD(TD_MEDIA_PREV), TD(TD_MEDIA_NEXT),
+    KC_NO,KC_NO,KC_NO,KC_LGUI,KC_NO,KC_NO,TO(0), TO(6),KC_NO,KC_NO,KC_NO,KC_NO,KC_TRNS,KC_TRNS
   ),
 
   [WIN_BASE] = LAYOUT_universal(
@@ -120,12 +118,12 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     KC_TAB, KC_Q, KC_W, KC_E, KC_R, KC_T, KC_Y, KC_U, KC_I, KC_O, KC_P, KC_DEL,
     LGUI_T(KC_ESC), KC_A, KC_S, KC_D, KC_F, KC_G, KC_H, KC_J, KC_K, KC_L, KC_SCLN, KC_QUOT,
     KC_LSFT, KC_Z, KC_X, KC_C, KC_V, KC_B, LCTL_T(KC_SPC), LALT_T(KC_MINS), KC_N, KC_M, KC_COMM, KC_DOT, KC_SLSH, KC_BSLS,
-    TD(TD_MEDIA_MUTE),TD(TD_MEDIA_PLAY),TD(TD_KASM_GUAC), KC_LWIN, QK_LEAD, KC_ENT, TT(5), MO(4), KC_SPC, KC_NO, KC_NO, KC_NO, KC_BTN2, KC_BTN1
+    TD(TD_MEDIA_MUTE),TD(TD_MEDIA_PLAY),KC_MEH, KC_LWIN, QK_LEAD, KC_ENT, TT(5), MO(4), KC_SPC, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO
   ),
 
   [WIN_SYMBOL] = LAYOUT_universal(
     KC_F1,KC_F2,KC_F3,KC_F4,KC_F5,KC_F6,KC_F7,KC_F8,KC_F9,KC_F10,KC_F11,KC_TRNS,
-    KC_GRV, KC_1, KC_2, KC_3, KC_4, KC_5, KC_6, KC_7, KC_8, KC_9, KC_0, KC_TRNS,
+    KC_TILDE, KC_1, KC_2, KC_3, KC_4, KC_5, KC_6, KC_7, KC_8, KC_9, KC_0, KC_TRNS,
     KC_GRV, KC_EXLM, KC_AT, KC_HASH, KC_DLR, KC_PERC, KC_CIRC, KC_AMPR, KC_ASTR, KC_LPRN, KC_RPRN, KC_MINS,
     KC_LSFT, KC_LPRN, KC_RPRN, KC_LBRC, KC_RBRC, KC_NO, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_COMM, KC_DOT, KC_SLSH, KC_EQL,
     KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,TO(3),KC_TRNS,KC_NO,KC_NO,KC_NO,KC_NO,KC_TRNS,KC_TRNS
@@ -134,17 +132,17 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   [WIN_NAVIGATION] = LAYOUT_universal(
     KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_TRNS,
     KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, LSG(KC_RIGHT), LALT(KC_LEFT), LCTL(KC_TAB), KC_PGUP, LALT(KC_RIGHT), KC_NO, KC_BSPC,
-    KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_LEFT, KC_DOWN, KC_UP, KC_RGHT, LCTL(KC_B), LSG(KC_S),
-    KC_LSFT, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, RCS(KC_LEFT), RCS(KC_TAB), KC_PGDN, RCS(KC_RIGHT), TD(TD_MEDIA_PREV), TD(TD_MEDIA_NEXT),
-    SCRL_MO, SCRL_MO_HOR, KC_NO, KC_NO, KC_NO, KC_NO, TO(3), TO(6), KC_NO,KC_NO,KC_NO,KC_NO,KC_TRNS,KC_TRNS
+    KC_NO, KC_NO, KC_NO, SCRL_MO, KC_BTN1, KC_NO, KC_LEFT, KC_DOWN, KC_UP, KC_RGHT, LCTL(KC_B), LSG(KC_S),
+    KC_LSFT, KC_NO, KC_NO, SCRL_MO_HOR, KC_BTN2, KC_NO, KC_LCTL, KC_NO, RCS(KC_LEFT), RCS(KC_TAB), KC_PGDN, RCS(KC_RIGHT), TD(TD_MEDIA_PREV), TD(TD_MEDIA_NEXT),
+    KC_NO, KC_NO, KC_NO, KC_LGUI, KC_NO, KC_NO, TO(3), TO(6), KC_NO,KC_NO,KC_NO,KC_NO,KC_TRNS,KC_TRNS
   ),
 
   [OPTIONS] = LAYOUT_universal(
     TO(0),TO(3),KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_TRNS,
-    RGB_VAI, RGB_SPI, RGB_M_K, RGB_HUI, RGB_SAI, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
-    RGB_VAD, RGB_SPD, RGB_M_B, RGB_HUD, RGB_SAD, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
-    KC_LSFT, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
-    UG_TOGG, RM_PREV, RM_NEXT, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, INSOMNIA
+    UG_TOGG, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
+    KC_NO, KC_NO, KC_NO, SCRL_MO, KC_BTN1, KC_NO, KC_NO, KC_BTN1, SCRL_MO, KC_NO, KC_NO, KC_NO,
+    KC_LSFT, KC_NO, KC_NO, SCRL_MO_HOR, KC_BTN2, KC_NO, KC_LCTL, INSOMNIA, KC_NO, KC_BTN2, SCRL_MO_HOR, KC_NO, KC_NO, KC_NO,
+    KC_NO, KC_NO, KC_NO, KC_LGUI, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO
   ),
 
 };
@@ -335,38 +333,42 @@ void leader_end_user(void) {
         if (layer_state_is(WIN_BASE)) {
             tap_code16(C(KC_F));
         };
-    // win: mute/unmute audio
-    } else if (leader_sequence_one_key(KC_M)) {
+    // winmac: chrome zoom in/out
+    } else if (leader_sequence_one_key(KC_QUOT)) {
         if (layer_state_is(WIN_BASE)) {
-            tap_code16(C(S(KC_M)));
+            tap_code16(C(KC_MINUS));
+        };
+        if (layer_state_is(MAC_BASE)) {
+            tap_code16(G(KC_MINUS));
+        };
+    } else if (leader_sequence_one_key(KC_DEL)) {
+        if (layer_state_is(WIN_BASE)) {
+            tap_code16(C(KC_PLUS));
+        };
+        if (layer_state_is(MAC_BASE)) {
+            tap_code16(G(KC_PLUS));
         };
     // winmac: burpsuite switch to intruder
-    } else if (leader_sequence_two_keys(KC_M, KC_I)) {
+    } else if (leader_sequence_two_keys(KC_I, KC_I)) {
         tap_code16(C(S(KC_I)));
     // winmac: burpsuite switch to repeater
-    } else if (leader_sequence_two_keys(KC_M, KC_R)) {
+    } else if (leader_sequence_two_keys(KC_Y, KC_Y)) {
         tap_code16(C(S(KC_R)));
+    // winmac: burpsuite move to previous tab
+    } else if (leader_sequence_two_keys(KC_H, KC_H)) {
+        tap_code16(C(KC_MINUS));
+    // winmac: burpsuite move to next tab
+    } else if (leader_sequence_two_keys(KC_L, KC_L)) {
+        tap_code16(C(KC_EQL));
+    // winmac: burpsuite switch to logger
+    } else if (leader_sequence_two_keys(KC_O, KC_O)) {
+        tap_code16(C(S(KC_L)));
     // winmac: burpsuite switch to proxy
-    } else if (leader_sequence_two_keys(KC_M, KC_P)) {
+    } else if (leader_sequence_two_keys(KC_P, KC_P)) {
         tap_code16(C(S(KC_P)));
-    // winmac: burpsuite switch to target
-    } else if (leader_sequence_two_keys(KC_M, KC_T)) {
-        tap_code16(C(S(KC_T)));
-    // winmac: burpsuite switch to dashboard
-    } else if (leader_sequence_two_keys(KC_M, KC_D)) {
-        tap_code16(C(S(KC_D)));
-    // winmac: burpsuite send to repeater
-    } else if (leader_sequence_two_keys(KC_N, KC_R)) {
-        tap_code16(C(KC_R));
-    // winmac: burpsuite send to intruder
-    } else if (leader_sequence_two_keys(KC_N, KC_I)) {
-        tap_code16(C(KC_I));
-    // winmac: burpsuite URL encode key characters
-    }  else if (leader_sequence_two_keys(KC_N, KC_E)) {
-        tap_code16(C(KC_U));
-    // winmac: burpsuite URL decode
-    } else if (leader_sequence_two_keys(KC_N, KC_D)) {
-        tap_code16(C(S(KC_U)));
+    // winmac: burpsuite toggle interception
+    } else if (leader_sequence_two_keys(KC_J, KC_J)) {
+        tap_code16(C(KC_T));
     }
 }
 
