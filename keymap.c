@@ -94,7 +94,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     KC_TAB,KC_Q,KC_W,KC_E,KC_R,KC_T,KC_Y,KC_U,KC_I,KC_O,KC_P,KC_DEL,
     ALL_T(KC_ESC),KC_A,KC_S,KC_D,KC_F,KC_G,KC_H,KC_J,KC_K,KC_L,KC_SCLN,KC_QUOT,
     KC_LSFT,KC_Z,KC_X,KC_C,KC_V,KC_B,LCTL_T(KC_SPC),LALT_T(KC_MINS),KC_N,KC_M,KC_COMM,KC_DOT,KC_SLSH,KC_BSLS,
-    TD(TD_MEDIA_MUTE),TD(TD_MEDIA_PLAY),MEH_T(KC_F13),KC_LGUI,QK_LEAD,KC_ENT,TT(2),MO(1),KC_SPC,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO
+    KC_NO,KC_NO,MEH_T(KC_F13),KC_LGUI,QK_LEAD,KC_ENT,TT(2),MO(1),KC_SPC,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO
   ),
 
   [MAC_SYMBOL] = LAYOUT_universal(
@@ -102,15 +102,15 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     KC_TILDE,KC_1,KC_2,KC_3,KC_4,KC_5,KC_6,KC_7,KC_8,KC_9,KC_0,KC_TRNS,
     KC_GRV,KC_EXLM,KC_AT,KC_HASH,KC_DLR,KC_PERC,KC_CIRC,KC_AMPR,KC_ASTR,KC_LPRN,KC_RPRN,KC_MINS,
     KC_LSFT,KC_LPRN,KC_RPRN,KC_LBRC,KC_RBRC,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_COMM,KC_DOT,KC_SLSH,KC_EQL,
-    KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,TO(0),KC_TRNS,KC_NO,KC_NO,KC_NO,KC_NO,KC_TRNS,KC_TRNS
+    KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,TO(0),KC_TRNS,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO
   ),
 
   [MAC_NAVIGATION] = LAYOUT_universal(
     KC_NO, MEH(KC_1),MEH(KC_2),KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_TRNS,
     KC_NO, MEH(KC_Q), MEH(KC_W), KC_NO, KC_NO, KC_NO, LGUI(KC_LEFT), LCTL(KC_TAB), KC_PGUP, LGUI(KC_RIGHT), KC_NO, KC_BSPC,
-    KC_NO, MEH(KC_A), MEH(KC_S), SCRL_MO, KC_BTN1, KC_NO, KC_LEFT, KC_DOWN, KC_UP, KC_RGHT, LCTL(KC_B), LSG(KC_4),
-    KC_F14, MEH(KC_Z), MEH(KC_X), SCRL_MO_HOR, KC_BTN2, KC_NO, KC_NO, KC_NO, LSA(KC_LEFT), RCS(KC_TAB), KC_PGDN, LSA(KC_RIGHT), TD(TD_MEDIA_PREV), TD(TD_MEDIA_NEXT),
-    KC_NO,KC_NO,KC_NO,KC_LGUI,KC_NO,KC_NO,TO(0), TO(6),KC_NO,KC_NO,KC_NO,KC_NO,KC_TRNS,KC_TRNS
+    KC_LGUI, MEH(KC_A), MEH(KC_S), SCRL_MO, KC_BTN1, KC_NO, KC_LEFT, KC_DOWN, KC_UP, KC_RGHT, LCTL(KC_B), LSG(KC_4),
+    KC_LSFT, MEH(KC_Z), MEH(KC_X), SCRL_MO_HOR, KC_BTN2, KC_NO, KC_NO, KC_NO, LSA(KC_LEFT), RCS(KC_TAB), KC_PGDN, LSA(KC_RIGHT), TD(TD_MEDIA_PREV), TD(TD_MEDIA_NEXT),
+    KC_NO,KC_NO,KC_NO,KC_LGUI,KC_NO,KC_NO,TO(0), TO(6),KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO
   ),
 
   [WIN_BASE] = LAYOUT_universal(
@@ -118,7 +118,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     KC_TAB, KC_Q, KC_W, KC_E, KC_R, KC_T, KC_Y, KC_U, KC_I, KC_O, KC_P, KC_DEL,
     LGUI_T(KC_ESC), KC_A, KC_S, KC_D, KC_F, KC_G, KC_H, KC_J, KC_K, KC_L, KC_SCLN, KC_QUOT,
     KC_LSFT, KC_Z, KC_X, KC_C, KC_V, KC_B, LCTL_T(KC_SPC), LALT_T(KC_MINS), KC_N, KC_M, KC_COMM, KC_DOT, KC_SLSH, KC_BSLS,
-    TD(TD_MEDIA_MUTE),TD(TD_MEDIA_PLAY),KC_MEH, KC_LWIN, QK_LEAD, KC_ENT, TT(5), MO(4), KC_SPC, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO
+    KC_NO,KC_NO,KC_MEH, KC_LWIN, QK_LEAD, KC_ENT, TT(5), MO(4), KC_SPC, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO
   ),
 
   [WIN_SYMBOL] = LAYOUT_universal(
@@ -126,7 +126,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     KC_TILDE, KC_1, KC_2, KC_3, KC_4, KC_5, KC_6, KC_7, KC_8, KC_9, KC_0, KC_TRNS,
     KC_GRV, KC_EXLM, KC_AT, KC_HASH, KC_DLR, KC_PERC, KC_CIRC, KC_AMPR, KC_ASTR, KC_LPRN, KC_RPRN, KC_MINS,
     KC_LSFT, KC_LPRN, KC_RPRN, KC_LBRC, KC_RBRC, KC_NO, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_COMM, KC_DOT, KC_SLSH, KC_EQL,
-    KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,TO(3),KC_TRNS,KC_NO,KC_NO,KC_NO,KC_NO,KC_TRNS,KC_TRNS
+    KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,TO(3),KC_TRNS,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO
   ),
 
   [WIN_NAVIGATION] = LAYOUT_universal(
@@ -134,13 +134,13 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, LSG(KC_RIGHT), LALT(KC_LEFT), LCTL(KC_TAB), KC_PGUP, LALT(KC_RIGHT), KC_NO, KC_BSPC,
     KC_NO, KC_NO, KC_NO, SCRL_MO, KC_BTN1, KC_NO, KC_LEFT, KC_DOWN, KC_UP, KC_RGHT, LCTL(KC_B), LSG(KC_S),
     KC_LSFT, KC_NO, KC_NO, SCRL_MO_HOR, KC_BTN2, KC_NO, KC_LCTL, KC_NO, RCS(KC_LEFT), RCS(KC_TAB), KC_PGDN, RCS(KC_RIGHT), TD(TD_MEDIA_PREV), TD(TD_MEDIA_NEXT),
-    KC_NO, KC_NO, KC_NO, KC_LGUI, KC_NO, KC_NO, TO(3), TO(6), KC_NO,KC_NO,KC_NO,KC_NO,KC_TRNS,KC_TRNS
+    KC_NO, KC_NO, KC_NO, KC_LGUI, KC_NO, KC_NO, TO(3), TO(6), KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO
   ),
 
   [OPTIONS] = LAYOUT_universal(
     TO(0),TO(3),KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_NO,KC_TRNS,
-    UG_TOGG, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
-    KC_NO, KC_NO, KC_NO, SCRL_MO, KC_BTN1, KC_NO, KC_NO, KC_BTN1, SCRL_MO, KC_NO, KC_NO, KC_NO,
+    UG_TOGG, KC_Q, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO,
+    KC_NO, KC_A, KC_NO, SCRL_MO, KC_BTN1, KC_NO, KC_NO, KC_BTN1, SCRL_MO, KC_NO, KC_NO, KC_NO,
     KC_LSFT, KC_NO, KC_NO, SCRL_MO_HOR, KC_BTN2, KC_NO, KC_LCTL, INSOMNIA, KC_NO, KC_BTN2, SCRL_MO_HOR, KC_NO, KC_NO, KC_NO,
     KC_NO, KC_NO, KC_NO, KC_LGUI, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO
   ),
@@ -150,11 +150,38 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 #ifdef OLED_ENABLE
 
 #include "lib/oledkit/oledkit.h"
+#include "oled_artwork.h"
+
+static const uint8_t *const oled_layer_art[] = {
+    [MAC_BASE]       = oled_art_macos,
+    [MAC_SYMBOL]     = oled_art_symbols,
+    [MAC_NAVIGATION] = oled_art_navigation,
+    [WIN_BASE]       = oled_art_windows,
+    [WIN_SYMBOL]     = oled_art_symbols,
+    [WIN_NAVIGATION] = oled_art_navigation,
+    [OPTIONS]        = oled_art_options,
+};
+
+oled_rotation_t oled_init_user(oled_rotation_t rotation) {
+    // Preserve the secondary OLED rotation and flip the right OLED.
+    return (!is_keyboard_master() || !is_keyboard_left()) ? OLED_ROTATION_180 : rotation;
+}
 
 void oledkit_render_info_user(void) {
     keyball_oled_render_keyinfo();
     keyball_oled_render_ballinfo();
     keyball_oled_render_layerinfo();
+}
+
+void oledkit_render_logo_user(void) {
+    // RGBLIGHT_SPLIT sends these layer flags to the secondary OLED's half.
+    uint8_t layer = ARRAY_SIZE(oled_layer_art) - 1;
+    while (layer > MAC_BASE && !rgblight_get_layer_state(layer)) {
+        --layer;
+    }
+
+    oled_set_cursor(0, 0);
+    oled_write_raw_P((const char *)oled_layer_art[layer], OLED_MATRIX_SIZE);
 }
 #endif
 
@@ -263,9 +290,10 @@ void leader_end_user(void) {
     } else if (leader_sequence_one_key(KC_O)) {
         tap_code16(C(KC_B));
         tap_code16(KC_O);
-    // mac: trigger expose
-    } else if (leader_sequence_one_key(TD(TD_MEDIA_MUTE))) {
-        tap_code16(C(KC_UP));
+    // herdr new workspace
+    } else if (leader_sequence_one_key(KC_N)) {
+        tap_code16(C(KC_B));
+        tap_code16(S(KC_N));
     // winmac: alt tab or gui tab
     } else if (leader_sequence_one_key(KC_TAB)) {
         if (layer_state_is(MAC_BASE)) {
@@ -451,27 +479,27 @@ bool combo_should_trigger(uint16_t combo_index, combo_t *combo, uint16_t keycode
 }
 
 const rgblight_segment_t PROGMEM RGB_MAC_BASE[] = RGBLIGHT_LAYER_SEGMENTS(
-    {0,37,HSV_GREEN}
+    {0, RGBLIGHT_LED_COUNT, HSV_GREEN}
 );
 const rgblight_segment_t PROGMEM RGB_MAC_SYMBOL[] = RGBLIGHT_LAYER_SEGMENTS(
-    {0,37,HSV_GREEN}
+    {0, RGBLIGHT_LED_COUNT, HSV_GREEN}
 );
 const rgblight_segment_t PROGMEM RGB_MAC_NAVIGATION[] = RGBLIGHT_LAYER_SEGMENTS(
-    {0,37,HSV_GREEN}
+    {0, RGBLIGHT_LED_COUNT, HSV_GREEN}
 );
 
 const rgblight_segment_t PROGMEM RGB_WIN_BASE[] = RGBLIGHT_LAYER_SEGMENTS(
-    {0,37,HSV_TEAL}
+    {0, RGBLIGHT_LED_COUNT, HSV_TEAL}
 );
 const rgblight_segment_t PROGMEM RGB_WIN_SYMBOL[] = RGBLIGHT_LAYER_SEGMENTS(
-    {0,37,HSV_TEAL}
+    {0, RGBLIGHT_LED_COUNT, HSV_TEAL}
 );
 const rgblight_segment_t PROGMEM RGB_WIN_NAVIGATION[] = RGBLIGHT_LAYER_SEGMENTS(
-    {0,37,HSV_TEAL}
+    {0, RGBLIGHT_LED_COUNT, HSV_TEAL}
 );
 
 const rgblight_segment_t PROGMEM RGB_OPTIONS[] = RGBLIGHT_LAYER_SEGMENTS(
-    {0,37,HSV_PINK}
+    {0, RGBLIGHT_LED_COUNT, HSV_PINK}
 );
 
 // Now define the array of layers. Later layers take precedence
