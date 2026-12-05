@@ -3,7 +3,7 @@
 #include "transactions.h"
 #include "usb_device_state.h"
 
-static bool lighting_active;
+#include <string.h>
 
 enum layers {
     MAC_BASE = 0,
@@ -156,6 +156,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 #include "lib/oledkit/oledkit.h"
 #include "oled_artwork.h"
 
+static bool oled_render_active;
+
 static const uint8_t *const oled_layer_art[] = {
     [MAC_BASE]       = oled_art_macos,
     [MAC_SYMBOL]     = oled_art_symbols,
@@ -184,12 +186,38 @@ void oledkit_render_logo_user(void) {
         --layer;
     }
 
-    oled_set_cursor(0, 0);
-    oled_write_raw_P((const char *)oled_layer_art[layer], OLED_MATRIX_SIZE);
+    static const uint8_t *last_art;
+    static uint32_t last_shift;
+    static int16_t offset;
+    static int8_t direction = 1;
+    const uint8_t *art = oled_layer_art[layer];
+    const uint32_t now = timer_read32();
+    const bool moved = last_art && TIMER_DIFF_32(now, last_shift) >= KEYBALL_OLED_SHIFT_INTERVAL;
+    if (!last_art || moved) {
+        last_shift = now;
+    }
+    if (moved) {
+        offset += direction;
+        if (offset == KEYBALL_OLED_SHIFT_PIXELS || offset == -KEYBALL_OLED_SHIFT_PIXELS) {
+            direction = -direction;
+        }
+    } else if (art == last_art) {
+        return;
+    }
+    last_art = art;
+
+    // Shift from the original bitmap, zeroing the vacated columns of each page.
+    for (uint16_t page = 0; page < OLED_MATRIX_SIZE; page += OLED_DISPLAY_WIDTH) {
+        for (uint16_t x = 0; x < OLED_DISPLAY_WIDTH; ++x) {
+            const int16_t source_x = (int16_t)x - offset;
+            const uint8_t pixels = source_x >= 0 && source_x < OLED_DISPLAY_WIDTH ? pgm_read_byte(&art[page + source_x]) : 0;
+            oled_write_raw_byte((char)pixels, page + x);
+        }
+    }
 }
 
 bool oled_task_user(void) {
-    if (!lighting_active) {
+    if (!oled_render_active) {
         return false;
     }
 
@@ -541,11 +569,23 @@ const rgblight_segment_t* const PROGMEM my_rgb_layers[] = RGBLIGHT_LAYERS_LIST(
 
 #define LIGHTING_SYNC_INTERVAL 250 // ms between heartbeats while lit
 #define LIGHTING_SYNC_TIMEOUT 1000 // ms before the secondary goes dark on its own
+#define LIGHTING_FADE_STEPS 20     // Bound contrast commands and split updates during the fade.
+
+_Static_assert(KEYBALL_OLED_FADE_DURATION > 0 && KEYBALL_OLED_FADE_DURATION < KEYBALL_OLED_IDLE_TIMEOUT, "OLED fade must fit within its idle timeout");
+_Static_assert(KEYBALL_OLED_IDLE_TIMEOUT <= KEYBALL_LIGHTING_IDLE_TIMEOUT, "The OLED cutoff must not outlast the RGB cutoff");
+_Static_assert(OLED_BRIGHTNESS > 0 && OLED_BRIGHTNESS <= UINT8_MAX, "OLED brightness must be 1..255");
+
+// Send the desired contrast alongside the RGB state in the existing split heartbeat.
+typedef struct {
+    uint8_t rgb_on;
+    uint8_t oled_level; // Zero requests display-off, not minimum contrast.
+} lighting_state_t;
 
 static uint32_t lighting_last_activity;
 static bool lighting_idle;
+static bool rgb_lighting_active;
 static volatile uint32_t lighting_peer_deadline;
-static volatile bool lighting_peer_active;
+static volatile lighting_state_t lighting_peer_state;
 
 static void lighting_note_activity(void) {
     lighting_last_activity = timer_read32();
@@ -558,9 +598,21 @@ void notify_usb_device_state_change_user(enum usb_device_state state) {
     }
 }
 
-static bool primary_lighting_requested(void) {
+static uint8_t oled_level_for_idle(uint32_t idle_ms) {
+    if (idle_ms >= KEYBALL_OLED_IDLE_TIMEOUT) {
+        return 0;
+    }
+    const uint32_t remaining_ms = KEYBALL_OLED_IDLE_TIMEOUT - idle_ms;
+    if (remaining_ms >= KEYBALL_OLED_FADE_DURATION) {
+        return OLED_BRIGHTNESS;
+    }
+    const uint32_t step = (KEYBALL_OLED_FADE_DURATION - remaining_ms) * LIGHTING_FADE_STEPS / KEYBALL_OLED_FADE_DURATION;
+    return OLED_BRIGHTNESS - OLED_BRIGHTNESS * step / LIGHTING_FADE_STEPS;
+}
+
+static lighting_state_t primary_lighting_requested(void) {
     if (usb_device_state != USB_DEVICE_STATE_CONFIGURED) {
-        return false;
+        return (lighting_state_t){0};
     }
 
     static uint32_t previous_input;
@@ -569,61 +621,71 @@ static bool primary_lighting_requested(void) {
         previous_input = input;
         lighting_note_activity();
     }
-    if (!lighting_idle && timer_elapsed32(lighting_last_activity) >= KEYBALL_LIGHTING_IDLE_TIMEOUT) {
+    uint32_t idle_ms = timer_elapsed32(lighting_last_activity);
+    // Latch the full cutoff so a timer wrap long after going idle cannot wake it.
+    if (idle_ms >= KEYBALL_LIGHTING_IDLE_TIMEOUT) {
         lighting_idle = true;
     }
-    return !lighting_idle;
+    if (lighting_idle) {
+        return (lighting_state_t){0};
+    }
+    return (lighting_state_t){.rgb_on = true, .oled_level = oled_level_for_idle(idle_ms)};
 }
 
 static void receive_lighting_state(uint8_t size, const void *data, uint8_t reply_size, void *reply) {
     (void)reply_size;
     (void)reply;
-    if (size != sizeof(uint8_t)) {
+    if (size != sizeof(lighting_state_t)) {
         return;
     }
 
+    lighting_state_t state;
+    memcpy(&state, data, sizeof(state));
     uint32_t deadline = timer_read32() + LIGHTING_SYNC_TIMEOUT;
     ATOMIC_BLOCK_RESTORESTATE {
         lighting_peer_deadline = deadline;
-        lighting_peer_active = *(const uint8_t *)data != 0;
+        lighting_peer_state = state;
     }
 }
 
-static bool secondary_lighting_requested(void) {
+static lighting_state_t secondary_lighting_requested(void) {
     uint32_t now = timer_read32();
-    bool active;
+    lighting_state_t state;
     // The receive callback runs on the split serial thread.
     ATOMIC_BLOCK_RESTORESTATE {
-        if (lighting_peer_active && timer_expired32(now, lighting_peer_deadline)) {
-            lighting_peer_active = false;
+        state = lighting_peer_state;
+        if ((state.rgb_on || state.oled_level) && timer_expired32(now, lighting_peer_deadline)) {
+            state = (lighting_state_t){0};
+            lighting_peer_state = state;
         }
-        active = lighting_peer_active;
     }
-    return active;
+    return state;
 }
 
-static void send_lighting_state(bool active) {
+static void send_lighting_state(lighting_state_t state) {
     static uint32_t last_send;
-    static bool last_state;
-    if (active != last_state || (active && timer_elapsed32(last_send) >= LIGHTING_SYNC_INTERVAL)) {
-        const uint8_t state = active;
+    static lighting_state_t last_state;
+    bool changed = state.rgb_on != last_state.rgb_on || state.oled_level != last_state.oled_level;
+    bool heartbeat = (state.rgb_on || state.oled_level) && timer_elapsed32(last_send) >= LIGHTING_SYNC_INTERVAL;
+    if (changed || heartbeat) {
         last_send = timer_read32();
-        last_state = active;
+        last_state = state;
         transaction_rpc_send(KEYBALL_LIGHTING_SYNC, sizeof(state), &state);
     }
 }
 
-static void apply_lighting_state(bool active) {
-    bool refresh_rgb = lighting_active != active;
-    lighting_active = active;
+static void apply_lighting_state(lighting_state_t state) {
+    bool rgb_on = state.rgb_on != 0;
+    bool refresh_rgb = rgb_lighting_active != rgb_on;
+    rgb_lighting_active = rgb_on;
 
     // RGB split updates also carry the layer mask; enforce the local blackout.
-    if (rgblight_get_layer_state(RGB_LIGHTING_OFF) != !active) {
-        rgblight_set_layer_state(RGB_LIGHTING_OFF, !active);
+    if (rgblight_get_layer_state(RGB_LIGHTING_OFF) != !rgb_on) {
+        rgblight_set_layer_state(RGB_LIGHTING_OFF, !rgb_on);
         refresh_rgb = true;
     }
     if (refresh_rgb) {
-        if (active && rgblight_is_enabled()) {
+        if (rgb_on && rgblight_is_enabled()) {
             rgblight_mode_noeeprom(rgblight_get_mode());
         } else {
             rgblight_set();
@@ -631,9 +693,13 @@ static void apply_lighting_state(bool active) {
     }
 
 #ifdef OLED_ENABLE
-    if (active && !is_oled_on()) {
-        oled_on();
-    } else if (!active && is_oled_on()) {
+    oled_render_active = state.oled_level != 0;
+    if (oled_render_active) {
+        oled_set_brightness(state.oled_level);
+        if (!is_oled_on()) {
+            oled_on();
+        }
+    } else if (is_oled_on()) {
         // Pending OLED buffer writes would otherwise turn the display back on.
         oled_render_dirty(true);
         oled_off();
@@ -651,15 +717,15 @@ void keyboard_post_init_user(void) {
         transaction_register_rpc(KEYBALL_LIGHTING_SYNC, receive_lighting_state);
     }
     rgblight_set();
-    apply_lighting_state(false);
+    apply_lighting_state((lighting_state_t){0});
 }
 
 void housekeeping_task_user(void) {
     bool primary = is_keyboard_master();
-    bool active = primary ? primary_lighting_requested() : secondary_lighting_requested();
-    apply_lighting_state(active);
+    lighting_state_t state = primary ? primary_lighting_requested() : secondary_lighting_requested();
+    apply_lighting_state(state);
     if (primary) {
-        send_lighting_state(active);
+        send_lighting_state(state);
     }
 }
 
