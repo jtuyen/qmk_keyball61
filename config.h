@@ -7,6 +7,11 @@
     #define RGBLIGHT_EFFECT_RAINBOW_SWIRL
 #endif
 
+// A single key/trackball idle timer controls the OLEDs and underglow.
+#define KEYBALL_LIGHTING_IDLE_TIMEOUT 300000UL // ms (5 minutes)
+#define OLED_TIMEOUT 0 // Disable the driver's independent timeout and local key wake.
+#define SPLIT_TRANSACTION_IDS_USER KEYBALL_LIGHTING_SYNC
+
 #define TAP_CODE_DELAY 6
 
 #define POINTING_DEVICE_AUTO_MOUSE_ENABLE

@@ -1,5 +1,9 @@
 #include QMK_KEYBOARD_H
 #include "quantum.h"
+#include "transactions.h"
+#include "usb_device_state.h"
+
+static bool lighting_active;
 
 enum layers {
     MAC_BASE = 0,
@@ -182,6 +186,19 @@ void oledkit_render_logo_user(void) {
 
     oled_set_cursor(0, 0);
     oled_write_raw_P((const char *)oled_layer_art[layer], OLED_MATRIX_SIZE);
+}
+
+bool oled_task_user(void) {
+    if (!lighting_active) {
+        return false;
+    }
+
+    if (is_keyboard_master()) {
+        oledkit_render_info_user();
+    } else {
+        oledkit_render_logo_user();
+    }
+    return true;
 }
 #endif
 
@@ -502,7 +519,15 @@ const rgblight_segment_t PROGMEM RGB_OPTIONS[] = RGBLIGHT_LAYER_SEGMENTS(
     {0, RGBLIGHT_LED_COUNT, HSV_PINK}
 );
 
-// Now define the array of layers. Later layers take precedence
+// The highest RGB layer blanks the LEDs without changing the saved RGB settings.
+enum { RGB_LIGHTING_OFF = OPTIONS + 1 };
+_Static_assert(RGB_LIGHTING_OFF < RGBLIGHT_MAX_LAYERS, "Lighting needs an RGB blackout layer");
+
+static const rgblight_segment_t PROGMEM rgb_lighting_off[] = RGBLIGHT_LAYER_SEGMENTS(
+    {0, RGBLIGHT_LED_COUNT, HSV_OFF}
+);
+
+// Later layers take precedence.
 const rgblight_segment_t* const PROGMEM my_rgb_layers[] = RGBLIGHT_LAYERS_LIST(
     RGB_MAC_BASE,
     RGB_MAC_SYMBOL,
@@ -510,13 +535,133 @@ const rgblight_segment_t* const PROGMEM my_rgb_layers[] = RGBLIGHT_LAYERS_LIST(
     RGB_WIN_BASE,
     RGB_WIN_SYMBOL,
     RGB_WIN_NAVIGATION,
-    RGB_OPTIONS
+    RGB_OPTIONS,
+    rgb_lighting_off
 );
 
-void keyboard_post_init_user(void) {
-    // Enable the LED layers
+#define LIGHTING_SYNC_INTERVAL 250 // ms between heartbeats while lit
+#define LIGHTING_SYNC_TIMEOUT 1000 // ms before the secondary goes dark on its own
+
+static uint32_t lighting_last_activity;
+static bool lighting_idle;
+static volatile uint32_t lighting_peer_deadline;
+static volatile bool lighting_peer_active;
+
+static void lighting_note_activity(void) {
+    lighting_last_activity = timer_read32();
+    lighting_idle = false;
+}
+
+void notify_usb_device_state_change_user(enum usb_device_state state) {
+    if (state == USB_DEVICE_STATE_CONFIGURED) {
+        lighting_note_activity();
+    }
+}
+
+static bool primary_lighting_requested(void) {
+    if (usb_device_state != USB_DEVICE_STATE_CONFIGURED) {
+        return false;
+    }
+
+    static uint32_t previous_input;
+    uint32_t input = last_input_activity_time();
+    if (input != previous_input) {
+        previous_input = input;
+        lighting_note_activity();
+    }
+    if (!lighting_idle && timer_elapsed32(lighting_last_activity) >= KEYBALL_LIGHTING_IDLE_TIMEOUT) {
+        lighting_idle = true;
+    }
+    return !lighting_idle;
+}
+
+static void receive_lighting_state(uint8_t size, const void *data, uint8_t reply_size, void *reply) {
+    (void)reply_size;
+    (void)reply;
+    if (size != sizeof(uint8_t)) {
+        return;
+    }
+
+    uint32_t deadline = timer_read32() + LIGHTING_SYNC_TIMEOUT;
+    ATOMIC_BLOCK_RESTORESTATE {
+        lighting_peer_deadline = deadline;
+        lighting_peer_active = *(const uint8_t *)data != 0;
+    }
+}
+
+static bool secondary_lighting_requested(void) {
+    uint32_t now = timer_read32();
+    bool active;
+    // The receive callback runs on the split serial thread.
+    ATOMIC_BLOCK_RESTORESTATE {
+        if (lighting_peer_active && timer_expired32(now, lighting_peer_deadline)) {
+            lighting_peer_active = false;
+        }
+        active = lighting_peer_active;
+    }
+    return active;
+}
+
+static void send_lighting_state(bool active) {
+    static uint32_t last_send;
+    static bool last_state;
+    if (active != last_state || (active && timer_elapsed32(last_send) >= LIGHTING_SYNC_INTERVAL)) {
+        const uint8_t state = active;
+        last_send = timer_read32();
+        last_state = active;
+        transaction_rpc_send(KEYBALL_LIGHTING_SYNC, sizeof(state), &state);
+    }
+}
+
+static void apply_lighting_state(bool active) {
+    bool refresh_rgb = lighting_active != active;
+    lighting_active = active;
+
+    // RGB split updates also carry the layer mask; enforce the local blackout.
+    if (rgblight_get_layer_state(RGB_LIGHTING_OFF) != !active) {
+        rgblight_set_layer_state(RGB_LIGHTING_OFF, !active);
+        refresh_rgb = true;
+    }
+    if (refresh_rgb) {
+        if (active && rgblight_is_enabled()) {
+            rgblight_mode_noeeprom(rgblight_get_mode());
+        } else {
+            rgblight_set();
+        }
+    }
+
+#ifdef OLED_ENABLE
+    if (active && !is_oled_on()) {
+        oled_on();
+    } else if (!active && is_oled_on()) {
+        // Pending OLED buffer writes would otherwise turn the display back on.
+        oled_render_dirty(true);
+        oled_off();
+    }
+#endif
+}
+
+void keyboard_pre_init_user(void) {
     rgblight_layers = my_rgb_layers;
-};
+    rgblight_set_layer_state(RGB_LIGHTING_OFF, true);
+}
+
+void keyboard_post_init_user(void) {
+    if (!is_keyboard_master()) {
+        transaction_register_rpc(KEYBALL_LIGHTING_SYNC, receive_lighting_state);
+    }
+    rgblight_set();
+    apply_lighting_state(false);
+}
+
+void housekeeping_task_user(void) {
+    bool primary = is_keyboard_master();
+    bool active = primary ? primary_lighting_requested() : secondary_lighting_requested();
+    apply_lighting_state(active);
+    if (primary) {
+        send_lighting_state(active);
+    }
+}
 
 layer_state_t layer_state_set_user(layer_state_t state) {
     rgblight_set_layer_state(0, layer_state_cmp(state, MAC_BASE));
